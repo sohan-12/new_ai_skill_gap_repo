@@ -219,3 +219,34 @@
     grid-template-columns: 1fr;
   }
 }
+
+.courses-loading-state,
+.courses-empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 60px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.courses-loading-state {
+  animation: coursePulse 2s infinite ease-in-out;
+}
+
+@keyframes coursePulse {
+  0% {
+    opacity: 0.6;
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0.6;
+  }
+}

@@ -1,104 +1,50 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./Courses.css";
 import CoursePlayer from "./CoursePlayer";
+import { getCourses } from "../services/api";
 
 const Courses = ({ onBack }) => {
   const [selectedCourse, setSelectedCourse] = useState(null);
+  const [courses, setCourses] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const courses = [
-    {
-      id: "dsa",
-      title: "Data Structures & Algorithms",
-      icon: "🔍",
-      lessons: 3,
-      hours: 2,
-      color: "#667eea",
-      videos: [
-        {
-          id: 1,
-          title: "01 - Binary Trees",
-          duration: "45:30",
-          url: "https://www.youtube.com/embed/KsmlnrGmZrw",
-        },
-        {
-          id: 2,
-          title: "02 - Stacks",
-          duration: "38:15",
-          url: "https://www.youtube.com/embed/L2PhsCtFEfk",
-        },
-        {
-          id: 3,
-          title: "03 - Arrays",
-          duration: "42:20",
-          url: "https://www.youtube.com/embed/anZNJ0pxhqE",
-        },
-      ],
-    },
-    {
-      id: "java",
-      title: "Java Programming",
-      icon: "☕",
-      lessons: 1,
-      hours: 1,
-      color: "#764ba2",
-      videos: [
-        {
-          id: 1,
-          title: "01 - Java Programming",
-          duration: "55:20",
-          url: "https://www.youtube.com/embed/eIrMbAQSU34",
-        },
-      ],
-    },
-    {
-      id: "python",
-      title: "Python Development",
-      icon: "🐍",
-      lessons: 1,
-      hours: 1,
-      color: "#f093fb",
-      videos: [
-        {
-          id: 1,
-          title: "01 - Python Programming",
-          duration: "48:35",
-          url: "https://www.youtube.com/embed/K5KVEU3aaeQ",
-        },
-      ],
-    },
-    {
-      id: "html",
-      title: "HTML & CSS",
-      icon: "🌐",
-      lessons: 1,
-      hours: 1,
-      color: "#667eea",
-      videos: [
-        {
-          id: 1,
-          title: "01 - HTML & CSS Tutorial",
-          duration: "52:15",
-          url: "https://www.youtube.com/embed/G3e-cpL7ofc",
-        },
-      ],
-    },
-    {
-      id: "javascript",
-      title: "JavaScript Mastery",
-      icon: "⚡",
-      lessons: 1,
-      hours: 1,
-      color: "#764ba2",
-      videos: [
-        {
-          id: 1,
-          title: "01 - JavaScript Tutorial",
-          duration: "60:45",
-          url: "https://www.youtube.com/embed/PkZNo7MFNFg",
-        },
-      ],
-    },
-  ];
+  useEffect(() => {
+    const fetchCourses = async () => {
+      try {
+        setLoading(true);
+        const res = await getCourses();
+        if (res.success) {
+          // Map backend data to the format expected by the UI
+          const formattedCourses = res.courses.map(course => ({
+            ...course,
+            // Backend storage uses 'hours' and 'lessons', which match the component
+            // We ensure they are numbers for the stats calculation
+            lessons: Number(course.lessons),
+            hours: Number(course.hours),
+            // The url from database is expected to be an embed URL
+            videos: [
+              {
+                id: 1,
+                title: `01 - ${course.title}`,
+                duration: `${course.hours}:00`,
+                url: course.url
+              }
+            ]
+          }));
+          setCourses(formattedCourses);
+        }
+      } catch (err) {
+        console.error("Failed to fetch courses:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCourses();
+  }, []);
+
+  const totalLessons = courses.reduce((sum, c) => sum + (c.lessons || 0), 0);
+  const totalHours = courses.reduce((sum, c) => sum + (c.hours || 0), 0);
 
   if (selectedCourse) {
     return (
@@ -123,46 +69,52 @@ const Courses = ({ onBack }) => {
 
       <div className="courses-stats">
         <div className="stat-badge">
-          <span className="stat-number">5</span>
+          <span className="stat-number">{courses.length}</span>
           <span className="stat-label">Total Courses</span>
         </div>
         <div className="stat-badge">
-          <span className="stat-number">7</span>
+          <span className="stat-number">{totalLessons}</span>
           <span className="stat-label">Total Lessons</span>
         </div>
         <div className="stat-badge">
-          <span className="stat-number">6</span>
+          <span className="stat-number">{totalHours}</span>
           <span className="stat-label">Total Hours</span>
         </div>
       </div>
 
       <div className="courses-grid">
-        {courses.map((course) => (
-          <div
-            key={course.id}
-            className="course-card"
-            onClick={() => setSelectedCourse(course)}
-            style={{ "--card-color": course.color }}
-          >
-            <div className="course-icon">{course.icon}</div>
-            <div className="course-info">
-              <h3>{course.title}</h3>
-              <div className="course-meta">
-                <span>{course.lessons} lessons</span>
-                <span>•</span>
-                <span>{course.hours} hours</span>
+        {loading ? (
+          <div className="courses-loading-state">Loading your personalized courses...</div>
+        ) : courses.length === 0 ? (
+          <div className="courses-empty-state">No courses are available for your stream yet. Check back soon!</div>
+        ) : (
+          courses.map((course) => (
+            <div
+              key={course.id}
+              className="course-card"
+              onClick={() => setSelectedCourse(course)}
+              style={{ "--card-color": course.color }}
+            >
+              <div className="course-icon">{course.icon}</div>
+              <div className="course-info">
+                <h3>{course.title}</h3>
+                <div className="course-meta">
+                  <span>{course.lessons} lessons</span>
+                  <span>•</span>
+                  <span>{course.hours} hours</span>
+                </div>
+              </div>
+              <div className="course-progress">
+                <div className="progress-bar">
+                  <div
+                    className="progress-fill"
+                    style={{ width: `${Math.random() * 100}%` }}
+                  ></div>
+                </div>
               </div>
             </div>
-            <div className="course-progress">
-              <div className="progress-bar">
-                <div
-                  className="progress-fill"
-                  style={{ width: `${Math.random() * 100}%` }}
-                ></div>
-              </div>
-            </div>
-          </div>
-        ))}
+          ))
+        )}
       </div>
     </div>
   );

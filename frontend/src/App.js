@@ -7,7 +7,11 @@ import History from "./components/History";
 import CompareAnalyses from "./components/CompareAnalyses";
 import ProgressDashboard from "./components/ProgressDashboard";
 import Courses from "./components/Courses";
+import AdminLogin from "./components/AdminLogin";
+import AdminDashboard from "./components/AdminDashboard";
 import { getCurrentUser, logout, getAnalysisById } from "./services/api";
+import { adminLogout } from "./services/adminApi";
+
 
 function App() {
   const [analysisResult, setAnalysisResult] = useState(() => {
@@ -27,6 +31,12 @@ function App() {
     const saved = sessionStorage.getItem("compareIds");
     return saved ? JSON.parse(saved) : [];
   });
+
+  // Admin state
+  const [showAdminLogin, setShowAdminLogin] = useState(false);
+  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
+  const [admin, setAdmin] = useState(null);
+
 
   // Persist state to sessionStorage whenever it changes
   useEffect(() => {
@@ -137,6 +147,32 @@ function App() {
     setCurrentView("history");
   };
 
+  // Admin handlers
+  const handleAdminClick = () => {
+    setShowAdminLogin(true);
+  };
+
+  const handleAdminLoginSuccess = (adminData) => {
+    setAdmin(adminData);
+    setIsAdminAuthenticated(true);
+    setShowAdminLogin(false);
+  };
+
+  const handleAdminLogout = async () => {
+    try {
+      await adminLogout();
+      setIsAdminAuthenticated(false);
+      setAdmin(null);
+    } catch (error) {
+      console.error("Admin logout error:", error);
+    }
+  };
+
+  const handleBackToLanding = () => {
+    setShowAdminLogin(false);
+  };
+
+
   if (loading) {
     return (
       <div className="App">
@@ -148,13 +184,38 @@ function App() {
     );
   }
 
-  if (!isAuthenticated) {
+  // Show admin dashboard if admin is authenticated
+  if (isAdminAuthenticated) {
     return (
       <div className="App">
-        <LandingPage onLoginSuccess={handleLoginSuccess} />
+        <AdminDashboard admin={admin} onLogout={handleAdminLogout} />
       </div>
     );
   }
+
+  // Show admin login if requested
+  if (showAdminLogin) {
+    return (
+      <div className="App">
+        <AdminLogin
+          onLoginSuccess={handleAdminLoginSuccess}
+          onBack={handleBackToLanding}
+        />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <div className="App">
+        <LandingPage
+          onLoginSuccess={handleLoginSuccess}
+          onAdminClick={handleAdminClick}
+        />
+      </div>
+    );
+  }
+
 
   return (
     <div className="App">

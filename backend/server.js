@@ -13,6 +13,9 @@ const apiRoutes = require("./routes/api");
 const authRoutes = require("./routes/auth");
 const historyRoutes = require("./routes/history");
 const progressRoutes = require("./routes/progress");
+const adminRoutes = require("./routes/admin");
+const courseRoutes = require("./routes/apiCourses");
+
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -54,6 +57,9 @@ app.use("/auth", authRoutes);
 app.use("/api", apiRoutes);
 app.use("/api/history", historyRoutes);
 app.use("/api/progress", progressRoutes);
+app.use("/api/courses", courseRoutes);
+app.use("/admin", adminRoutes);
+
 
 // Serve static files from React build
 if (process.env.NODE_ENV === "production") {

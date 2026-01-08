@@ -163,4 +163,12 @@ export const getProgressStats = async () => {
   return response.data;
 };
 
+// Courses
+export const getCourses = async () => {
+  const response = await axios.get(`${API_BASE_URL}/courses`, {
+    withCredentials: true,
+  });
+  return response.data;
+};
+
 export default api;
